@@ -1,6 +1,6 @@
 {
   "name": "meat-inventory-server",
-  "version": "5.1.1",
+  "version": "5.1.2",
   "description": "정육 재고조사 앱 — 5일차 과제 (DB 저장 + 재고보고서 엑셀 불러오기·내보내기)",
   "type": "module",
   "private": true,

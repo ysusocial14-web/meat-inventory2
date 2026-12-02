@@ -224,15 +224,15 @@ const server = http.createServer(async (req, res) => {
   try {
     await dbReady; // 서버가 막 켜졌다면 데이터베이스 연결이 끝날 때까지 잠깐 기다림
     const pathname = new URL(req.url, 'http://x').pathname;
-    if (req.url === '/healthz') return sendJSON(res, inv ? 200 : 503, { ok: !!inv }); // Render가 "서버 살아 있니?" 확인하는 주소 (DB까지 확인)
-    if (req.url === '/api/status' && req.method === 'GET')
+    if (pathname === '/healthz') return sendJSON(res, inv ? 200 : 503, { ok: !!inv }); // Render가 "서버 살아 있니?" 확인하는 주소 (DB까지 확인)
+    if (pathname === '/api/status' && req.method === 'GET')
       return sendJSON(res, 200, { ai: !!OPENAI_API_KEY, mail: !!(RESEND_API_KEY && MAIL_TO), model: OPENAI_MODEL, // 키 '있음/없음'만 알려줌
         where: HOST, keySource: ON_CLOUD ? `${HOST_NAME} 환경변수` : (DOTENV ? '.env 파일' : '환경변수'), needCode: !!ACCESS_CODE,
-        db: inv ? inv.label : null, dbKind: inv ? inv.kind : null, dbTemp: !!inv?.temporary, dbError: inv ? '' : dbError, version: '5.1.1' });
+        db: inv ? inv.label : null, dbKind: inv ? inv.kind : null, dbTemp: !!inv?.temporary, dbError: inv ? '' : dbError, version: '5.1.2' });
     if (DB_PATHS.test(pathname)) return await handleInventory(req, res, pathname);
-    if (req.url === '/api/advice' && req.method === 'POST') return await handleAdvice(req, res);
-    if (req.url === '/api/alert-mail' && req.method === 'POST') return await handleAlertMail(req, res);
-    if (req.url.startsWith('/api/')) return sendJSON(res, 404, { error: '없는 API예요.' });
+    if (pathname === '/api/advice' && req.method === 'POST') return await handleAdvice(req, res);
+    if (pathname === '/api/alert-mail' && req.method === 'POST') return await handleAlertMail(req, res);
+    if (pathname.startsWith('/api/')) return sendJSON(res, 404, { error: '없는 API예요.' });
     if (req.method !== 'GET') { res.writeHead(405); return res.end(); }
     return await serveStatic(req, res);
   } catch (e) {
