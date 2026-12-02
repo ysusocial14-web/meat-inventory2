@@ -38,15 +38,18 @@ function renderServerStatus(err) {
       ① 이 폴더에서 터미널(PowerShell)을 열고 <code>npm start</code> 입력 → ② 브라우저에서 <code>http://localhost:3000</code> 접속</div>`;
     $('aiBtn').disabled = $('mailBtn').disabled = true; return;
   }
-  if (err) { box.innerHTML = `<div class="guide">서버와 연결하지 못했어요. 내 컴퓨터라면 터미널에서 <code>npm start</code>가 켜져 있는지, Render라면 대시보드의 Logs를 확인하세요.</div>`; $('aiBtn').disabled = $('mailBtn').disabled = true; return; }
-  const deployed = srv.where === 'render';
-  box.innerHTML = `<div class="hrow"><span>실행 위치</span><span class="${deployed ? 'ok' : 'off'}">${deployed ? '🌐 Render (인터넷에 배포됨)' : '💻 내 컴퓨터 (localhost)'}</span></div>
+  if (err) { box.innerHTML = `<div class="guide">서버와 연결하지 못했어요. 내 컴퓨터라면 터미널에서 <code>npm start</code>가 켜져 있는지, Render·Vercel이라면 대시보드의 Logs를 확인하세요.</div>`; $('aiBtn').disabled = $('mailBtn').disabled = true; return; }
+  const deployed = srv.where === 'render' || srv.where === 'vercel';
+  const hostName = srv.where === 'vercel' ? 'Vercel' : 'Render';
+  const envName = deployed ? hostName + ' 환경변수' : '.env';
+  box.innerHTML = `<div class="hrow"><span>실행 위치</span><span class="${deployed ? 'ok' : 'off'}">${deployed ? `🌐 ${hostName} (인터넷에 배포됨)` : '💻 내 컴퓨터 (localhost)'}</span></div>
     <div class="hrow" style="margin-top:6px"><span>내 서버</span><span class="ok">연결됨 (${esc(location.host)})</span></div>
-    <div class="hrow" style="margin-top:6px"><span>OpenAI API 키</span><span class="${srv.ai ? 'ok' : 'off'}">${srv.ai ? '서버에 있음 (브라우저엔 없음)' : `없음 — ${deployed ? 'Render 환경변수' : '.env'}에 OPENAI_API_KEY 필요`}</span></div>
-    <div class="hrow" style="margin-top:6px"><span>Resend API 키 · 받는 주소</span><span class="${srv.mail ? 'ok' : 'off'}">${srv.mail ? '서버에 있음 (브라우저엔 없음)' : `없음 — ${deployed ? 'Render 환경변수' : '.env'}에 RESEND_API_KEY, MAIL_TO 필요`}</span></div>
+    <div class="hrow" style="margin-top:6px"><span>데이터베이스</span><span class="${srv.db && !srv.dbTemp ? 'ok' : 'off'}">${srv.db ? esc(srv.db) : '연결 안 됨 — ' + esc(srv.dbError || '')}</span></div>
+    <div class="hrow" style="margin-top:6px"><span>OpenAI API 키</span><span class="${srv.ai ? 'ok' : 'off'}">${srv.ai ? '서버에 있음 (브라우저엔 없음)' : `없음 — ${envName}에 OPENAI_API_KEY 필요`}</span></div>
+    <div class="hrow" style="margin-top:6px"><span>Resend API 키 · 받는 주소</span><span class="${srv.mail ? 'ok' : 'off'}">${srv.mail ? '서버에 있음 (브라우저엔 없음)' : `없음 — ${envName}에 RESEND_API_KEY, MAIL_TO 필요`}</span></div>
     ${srv.needCode ? `<div class="row" style="margin-top:8px"><input id="codeIn" type="password" placeholder="접속 코드 입력 (사장님께 받은 코드)" value="${esc(getCode())}" style="flex:1"><button class="btn ghost" id="codeBtn">저장</button></div>` : ''}
-    <div class="when">키 값은 서버(${esc(srv.keySource || '.env')})에만 있고 이 화면에는 '있음/없음'만 표시돼요.${deployed ? ' 무료 Render는 15분 동안 아무도 안 쓰면 잠들어서, 처음 열 때 30초~1분 걸릴 수 있어요.' : ''}</div>`;
-  if (srv.needCode) $('codeBtn').onclick = () => { setCode($('codeIn').value.trim()); $('codeBtn').textContent = '저장됨'; };
+    <div class="when">키 값은 서버(${esc(srv.keySource || '.env')})에만 있고 이 화면에는 '있음/없음'만 표시돼요.${srv.where === 'render' ? ' 무료 Render는 15분 동안 아무도 안 쓰면 잠들어서, 처음 열 때 30초~1분 걸릴 수 있어요.' : ''}</div>`;
+  if (srv.needCode) $('codeBtn').onclick = () => { setCode($('codeIn').value.trim()); $('codeBtn').textContent = '저장됨'; window.reloadInventory?.(); };
   $('aiBtn').disabled = !srv.ai; $('mailBtn').disabled = !srv.mail;
 }
 

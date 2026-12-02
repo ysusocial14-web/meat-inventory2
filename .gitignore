@@ -1,8 +1,24 @@
-# API 키가 들어 있는 파일 — 절대 GitHub에 올리지 않기
+# API 키가 들어 있는 파일은 GitHub에 올리지 않기 (가장 중요!)
 .env
 .env.*
 !.env.example
 
+# [5일차] 내 컴퓨터의 연습용 데이터베이스 파일 (재고 데이터는 GitHub에 올리지 않기)
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# npm install 하면 생기는 폴더 (Render가 알아서 다시 설치함)
 node_modules/
+
+# 운영체제가 만드는 잡동사니
 .DS_Store
 Thumbs.db
+
+# [5일차] 스킬이 만드는 보고서 (가게 영업 정보)
+reports/
+
+# [5일차 추가] 가게 재고보고서 엑셀 (입고가·재고 = 영업 비밀, GitHub에 올리지 않기)
+*.xlsx
+*.xls

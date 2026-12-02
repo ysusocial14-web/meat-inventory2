@@ -1,14 +1,23 @@
 {
   "name": "meat-inventory-server",
-  "version": "4.0.0",
-  "description": "정육 재고조사 앱 — 4일차 과제 (Git/GitHub로 관리하고 Render로 배포하는 Node.js 서버)",
+  "version": "5.1.1",
+  "description": "정육 재고조사 앱 — 5일차 과제 (DB 저장 + 재고보고서 엑셀 불러오기·내보내기)",
   "type": "module",
   "private": true,
   "scripts": {
     "start": "node server.js",
+    "test": "node scripts/selftest.mjs",
+    "report": "node scripts/daily-report.mjs",
     "check": "node check-env.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "pg": "^8.23.1"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
   }
 }

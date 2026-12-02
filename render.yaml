@@ -1,0 +1,24 @@
+# Render 설정 파일 (선택) — 5일차: DATABASE_URL 추가 — Render의 "Blueprint"로 만들면 아래 값이 자동으로 채워집니다.
+# 교안 p.42~48처럼 화면에서 직접 Web Service를 만들 때는 이 파일이 없어도 됩니다.
+services:
+  - type: web
+    name: meat-inventory
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      # sync: false = 값은 Render 화면에서 직접 입력 (키를 이 파일에 쓰지 않기!)
+      - key: DATABASE_URL      # [5일차] Supabase 접속 주소 (비밀번호 포함 → 꼭 sync: false)
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-5.4-mini
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_TO
+        sync: false
+      - key: ACCESS_CODE
+        sync: false
