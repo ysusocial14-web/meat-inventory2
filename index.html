@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>정육 재고조사</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1 class="h1">정육 재고조사</h1>
+    <span class="who" id="today"></span>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sItems">0</b><span>전체 품목</span></div>
+    <div class="stat"><b id="sLow">0</b><span>안전재고 미만</span></div>
+    <div class="stat"><b id="sCount">0/0</b><span>오늘 실사 완료</span></div>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="pBar"></i></div>
+</header>
+
+<main>
+  <!-- 재고 탭 -->
+  <section class="view" id="v-stock">
+    <button class="strip" id="strip" type="button" aria-label="외부 정보 탭으로 이동">외부 정보 불러오는 중…</button>
+    <input id="q" type="search" enterkeyhint="search" placeholder="품목 이름 검색 또는 바코드 번호 입력 후 Enter" aria-label="품목 검색">
+    <div class="bar" id="fCat"></div>
+    <div class="bar" id="fOrg"></div>
+    <div class="bar" id="fState"></div>
+    <div id="stockList"></div>
+  </section>
+
+  <!-- 기록 탭 -->
+  <section class="view" id="v-log" hidden>
+    <div class="row">
+      <input id="logDate" type="date" class="grow" aria-label="날짜 선택">
+      <button class="btn ghost" id="dlLog">기록 CSV</button>
+      <button class="btn ghost" id="dlStock">재고 CSV</button>
+    </div>
+    <input id="logQ" type="search" placeholder="품목·이력번호·메모로 찾기" aria-label="기록 검색">
+    <div class="summary" id="logSum"></div>
+    <div class="list" id="logList"></div>
+  </section>
+
+  <!-- 외부 정보 탭 (API) -->
+  <section class="view" id="v-info" hidden>
+    <div class="card srv">
+      <div class="cardhead"><h3>🖥 서버 연결 · API 키 상태</h3><span class="src">Node.js 서버</span></div>
+      <div id="srvBox" class="apibox"><div class="empty">서버 상태를 확인하는 중…</div></div>
+    </div>
+    <div class="card">
+      <div class="cardhead"><h3>🤖 AI 발주 도우미</h3><span class="src">OpenAI API · 서버 경유</span></div>
+      <p class="meta">현재 재고, 매장 날씨, 다가오는 공휴일을 바탕으로 오늘 입고할 품목을 추천받아요.</p>
+      <div class="row"><button class="btn red grow" id="aiBtn">오늘 발주 추천 받기</button></div>
+      <div id="aiBox" class="apibox"></div>
+    </div>
+    <div class="card">
+      <div class="cardhead"><h3>✉️ 재고 부족 메일 알림</h3><span class="src">Resend API · 서버 경유</span></div>
+      <p class="meta">안전재고보다 적은 품목 목록을 사장님 메일(서버에 저장된 MAIL_TO)로 보내요.</p>
+      <div class="row"><button class="btn ghost grow" id="mailBtn">부족 품목 메일 보내기</button></div>
+      <div id="mailBox" class="apibox"></div>
+    </div>
+    <div class="card">
+      <div class="cardhead"><h3>🌤 매장 날씨와 판매 힌트</h3><span class="src">Open-Meteo API</span></div>
+      <form class="row" id="locForm">
+        <input id="loc" class="grow" maxlength="30" placeholder="매장 위치 (예: 서울, 부산, 대전)" aria-label="매장 위치">
+        <button class="btn red" type="submit">조회</button>
+      </form>
+      <div id="wxBox" class="apibox"><div class="empty">매장 위치를 입력하고 조회를 눌러 주세요.</div></div>
+    </div>
+    <div class="card">
+      <div class="cardhead"><h3>🗓 다가오는 공휴일 · 입고 계획</h3><span class="src">Nager.Date API</span></div>
+      <div id="holBox" class="apibox"><div class="empty">불러오는 중…</div></div>
+    </div>
+    <div class="card">
+      <div class="cardhead"><h3>💱 수입육 환율</h3><span class="src">Frankfurter API</span></div>
+      <div id="fxBox" class="apibox"><div class="empty">불러오는 중…</div></div>
+    </div>
+    <div class="row"><button class="btn ghost grow" id="refreshAll">외부 정보 모두 새로 불러오기</button></div>
+    <p class="note">세 API 모두 가입이나 API 키 없이 쓸 수 있는 무료 API예요. 인터넷이 끊기면 마지막으로 받은 정보를 보여줘요.</p>
+  </section>
+
+  <!-- 품목 관리 탭 -->
+  <section class="view" id="v-items" hidden>
+    <div class="row"><button class="btn red grow" id="addItem">품목 추가</button></div>
+    <div class="list" id="itemList"></div>
+    <p class="note">품목 이름·구분·원산지·단위·안전재고·바코드를 바꿀 수 있어요. 수량은 재고 탭에서 입고·출고·실사로만 바뀌고, 모두 기록으로 남아요.</p>
+    <p class="note">데이터는 이 브라우저에 저장돼요(인터넷 연결 없이도 동작). 다른 기기로 옮기려면 CSV로 내려받으세요.</p>
+    <div class="row"><button class="btn ghost" id="resetAll">샘플 데이터로 초기화</button></div>
+  </section>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-v="stock" aria-selected="true">재고</button>
+  <button role="tab" data-v="info" aria-selected="false">외부 정보</button>
+  <button role="tab" data-v="log" aria-selected="false">기록</button>
+  <button role="tab" data-v="items" aria-selected="false">품목 관리</button>
+</nav>
+
+<!-- 입고·출고·실사 입력 시트 -->
+<div class="ov" id="ovMove" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mvTitle">
+    <h3 id="mvTitle"></h3>
+    <div class="meta" id="mvMeta"></div>
+    <div class="seg" id="mvSeg">
+      <button data-k="cnt" aria-pressed="true">실사(직접 셈)</button>
+      <button data-k="in" aria-pressed="false">입고 +</button>
+      <button data-k="out" aria-pressed="false">출고 −</button>
+    </div>
+    <label class="f" for="mvQty" id="mvLbl">실제로 센 현재 수량</label>
+    <input id="mvQty" class="big" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0">
+    <div class="quick" id="mvQuick"></div>
+    <div class="preview" id="mvPrev"></div>
+    <label class="f" for="mvTrace">이력번호 (선택)</label>
+    <input id="mvTrace" maxlength="30" autocomplete="off" placeholder="예: 002123456789">
+    <label class="f" for="mvMemo">메모 (선택)</label>
+    <input id="mvMemo" maxlength="80" placeholder="예: ○○축산 입고, 매장 진열">
+    <div class="err" id="mvErr"></div>
+    <div class="row"><button class="btn ghost" id="mvCancel">닫기</button><button class="btn red grow" id="mvSave">저장</button></div>
+  </div>
+</div>
+
+<!-- 품목 추가·수정 시트 -->
+<div class="ov" id="ovItem" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="itTitle">
+    <h3 id="itTitle">품목 추가</h3>
+    <label class="f" for="itName">품목 이름</label><input id="itName" maxlength="30" placeholder="예: 삼겹살">
+    <div class="two">
+      <div><label class="f" for="itCat">구분</label><select id="itCat"><option>원육</option><option>양념육</option></select></div>
+      <div><label class="f" for="itOrg">원산지</label><select id="itOrg"><option>국내산</option><option>수입산</option></select></div>
+    </div>
+    <div class="two">
+      <div><label class="f" for="itUnit">단위</label><select id="itUnit"><option>kg</option><option>팩</option><option>개</option><option>박스</option></select></div>
+      <div><label class="f" for="itMin">안전재고 (0이면 끔)</label><input id="itMin" type="number" inputmode="decimal" step="0.01" min="0" value="0"></div>
+    </div>
+    <label class="f" for="itCode">상품 바코드 (선택, 여러 개는 쉼표로)</label>
+    <input id="itCode" maxlength="120" autocomplete="off" placeholder="예: 8801234567890">
+    <div class="err" id="itErr"></div>
+    <div class="row"><button class="btn ghost" id="itDel" hidden>삭제</button><button class="btn ghost" id="itCancel">닫기</button><button class="btn red grow" id="itSave">저장</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+<script src="api.js"></script>
+<script src="server-api.js"></script>
+</body>
+</html>

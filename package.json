@@ -1,0 +1,14 @@
+{
+  "name": "meat-inventory-server",
+  "version": "4.0.0",
+  "description": "정육 재고조사 앱 — 4일차 과제 (Git/GitHub로 관리하고 Render로 배포하는 Node.js 서버)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "check": "node check-env.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

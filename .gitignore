@@ -1,0 +1,8 @@
+# API 키가 들어 있는 파일 — 절대 GitHub에 올리지 않기
+.env
+.env.*
+!.env.example
+
+node_modules/
+.DS_Store
+Thumbs.db
